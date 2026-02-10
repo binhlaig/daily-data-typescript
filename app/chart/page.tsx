@@ -1,5 +1,3 @@
-
-
 import { fetchIncomesTotal } from "@/lib/MongoData/data";
 import { totalOutcometest } from "@/lib/DataActions";
 
@@ -91,6 +89,11 @@ export default async function ChartPage() {
     { name: "May", rev: 190 },
   ];
 
+  const barVisitMini = barVisit.map((x) => ({
+    name: x.name,
+    visitsMini: x.visit, // rename key
+  }));
+
   return (
     <div className="p-4 md:p-8">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 auto-rows-[200px]">
@@ -139,12 +142,14 @@ export default async function ChartPage() {
           />
         </div>
 
+
+
         <div className="md:col-span-6">
           <BarBox
             title="Visits (Mini)"
             subtitle="Monthly visits"
-            data={barVisit}
-            dataKey="visit"
+            data={barVisitMini}
+            dataKey="visitsMini" // ✅ changed
             trend={5}
           />
         </div>

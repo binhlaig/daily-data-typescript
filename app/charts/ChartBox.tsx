@@ -49,7 +49,7 @@ function CustomMiniTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   const p = payload[0];
   return (
-    <div className="rounded-xl border bg-background/95 px-3 py-2 shadow-lg backdrop-blur">
+    <div className="rounded-xl border bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
       <div className="text-xs text-muted-foreground">{label ?? ""}</div>
       <div className="mt-1 flex items-center justify-between gap-4 text-sm">
         <span className="text-muted-foreground">{p?.name ?? "Value"}</span>
@@ -87,7 +87,7 @@ export default function ChartBox({ props }: { props: ChartBoxConfig }) {
   }, [props.chartData, props.dataKey]);
 
   return (
-    <Card className="h-full overflow-hidden relative border-border/60 bg-gradient-to-b from-background to-muted/20 shadow-sm transition hover:shadow-md hover:border-border">
+    <Card className="h-full overflow-hidden relative border-border/60  from-background to-muted/20 shadow-sm transition hover:shadow-md hover:border-border">
       {/* glow blobs */}
       <div
         className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full blur-3xl opacity-35"

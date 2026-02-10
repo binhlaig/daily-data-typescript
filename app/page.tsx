@@ -1,35 +1,30 @@
-// import Header from "@/components/header/Header";
-// import InstructorList from "@/components/instructor/InstructorList";
-// import { auth } from "@/lib/auth";
-// import { headers } from "next/headers";
-// import Link from "next/link";
-// import { redirect } from "next/navigation";
-
-// export default async function Home() {
-//   const h = await headers(); // ✅ Next.js 16: async
-//   const session = await auth.api.getSession({
-//     headers: Object.fromEntries(h.entries()), // ✅ HeadersInit
-//   });
-//   if (!session) {
-//     return redirect("/sign-in");
-//   }
-//   return (
-//     <div>
-//       <Header />
-//       <InstructorList />
-//     </div>
-//   );
-// }
+import Experience from "@/components/home/Experience /Experience ";
+import FeatureCards from "@/components/home/FeatureCards";
+import Footer from "@/components/home/Footer";
+import LogoShowcase from "@/components/home/LogoIcon";
+import Hero from "@/components/home/navbar/Hero/hero";
+import { NavbarDemo } from "@/components/home/navbar/navbar";
+import ShowcaseSection from "@/components/home/ShowcaseSection";
+import TechStack from "@/components/home/TechStack/TechStack";
+import Testimonials from "@/components/home/Testimonials/Testimonials";
 
 
-import React from 'react'
+import React from "react";
 
 const page = () => {
   return (
     <div>
-      Home page 
+      <NavbarDemo />
+      <Hero />
+      <ShowcaseSection />
+      {/* <LogoShowcase/> */}
+      <FeatureCards />
+      <Experience />
+      <TechStack/>
+      <Testimonials/>
+      <Footer/>
     </div>
-  )
-}
+  );
+};
 
-export default page
+export default page;

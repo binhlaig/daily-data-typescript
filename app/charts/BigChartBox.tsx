@@ -1,20 +1,38 @@
+
 // "use client";
 
 // import React, { useEffect, useMemo, useState } from "react";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import { Button } from "@/components/ui/button";
-// import { RefreshCcw } from "lucide-react";
 // import {
-//   ResponsiveContainer,
 //   AreaChart,
 //   Area,
 //   CartesianGrid,
 //   XAxis,
 //   YAxis,
-//   Tooltip,
-//   Legend,
+//   ResponsiveContainer,
 // } from "recharts";
-// import type { DailyPoint, MoneyRow } from "./types";
+// import { RefreshCcw } from "lucide-react";
+
+// import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+// import { Button } from "@/components/ui/button";
+
+// // ✅ shadcn chart components (dashboard template style)
+// import {
+//   ChartContainer,
+//   ChartTooltip,
+//   ChartTooltipContent,
+// } from "@/components/ui/chart";
+
+// // ✅ shadcn select
+// import {
+//   Select,
+//   SelectTrigger,
+//   SelectContent,
+//   SelectItem,
+//   SelectValue,
+// } from "@/components/ui/select";
+// import { DailyPoint, MoneyRow } from "../charts/types";
+
+
 
 // function toDayKey(row: MoneyRow) {
 //   const raw = row.date ?? row.createdAt;
@@ -57,10 +75,29 @@
 //     .sort((a, b) => a.day.localeCompare(b.day));
 // }
 
+// function filterByRange(data: DailyPoint[], range: "90d" | "30d" | "7d") {
+//   const days = range === "90d" ? 90 : range === "30d" ? 30 : 7;
+//   if (!data.length) return data;
+
+//   const lastDay = new Date(data[data.length - 1].day);
+//   const start = new Date(lastDay);
+//   start.setDate(start.getDate() - (days - 1));
+
+//   return data.filter((d) => new Date(d.day) >= start);
+// }
+
+// // ✅ ChartContainer config (CSS variables: --color-income etc.)
+// const chartConfig = {
+//   income: { label: "Income", color: "hsl(var(--chart-1))" },
+//   outcome: { label: "Outcome", color: "hsl(var(--chart-2))" },
+//   profit: { label: "Profit", color: "hsl(var(--chart-3))" },
+// } as const;
+
 // export default function BigChartBox() {
 //   const [loading, setLoading] = useState(false);
 //   const [incomes, setIncomes] = useState<MoneyRow[]>([]);
 //   const [outcomes, setOutcomes] = useState<MoneyRow[]>([]);
+//   const [timeRange, setTimeRange] = useState<"90d" | "30d" | "7d">("90d");
 
 //   const fetchAll = async () => {
 //     setLoading(true);
@@ -80,42 +117,135 @@
 
 //   useEffect(() => {
 //     fetchAll();
+//     // eslint-disable-next-line react-hooks/exhaustive-deps
 //   }, []);
 
 //   const daily = useMemo(() => sumByDay(incomes, outcomes), [incomes, outcomes]);
+//   const filtered = useMemo(() => filterByRange(daily, timeRange), [daily, timeRange]);
+
+//   const titleText = "Income / Outcome / Profit";
+//   const descText =
+//     timeRange === "90d" ? "Total for the last 3 months" : timeRange === "30d" ? "Last 30 days" : "Last 7 days";
 
 //   return (
-//     <Card className="h-full">
-//       <CardHeader className="flex flex-row items-center justify-between gap-3">
-//         <CardTitle className="text-base font-semibold">
-//           Daily Income vs Outcome
+//     <Card className="@container/card">
+//       <CardHeader className="relative">
+//         <CardTitle className="flex items-center gap-2">
+//           {titleText}
+//           <Button
+//             variant="ghost"
+//             size="icon"
+//             onClick={fetchAll}
+//             disabled={loading}
+//             className="h-8 w-8"
+//             aria-label="Refresh"
+//           >
+//             <RefreshCcw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+//           </Button>
 //         </CardTitle>
-//         <Button variant="outline" size="sm" onClick={fetchAll} disabled={loading} className="gap-2">
-//           <RefreshCcw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-//           Refresh
-//         </Button>
+
+//         <CardDescription>
+//           <span className="@[540px]/card:block hidden">{descText}</span>
+//           <span className="@[540px]/card:hidden">
+//             {timeRange === "90d" ? "Last 3 months" : timeRange === "30d" ? "Last 30 days" : "Last 7 days"}
+//           </span>
+//         </CardDescription>
+
+//         <div className="absolute right-4 top-4">
+//           <Select value={timeRange} onValueChange={(v) => setTimeRange(v as any)}>
+//             <SelectTrigger className="@[767px]/card:hidden flex w-40" aria-label="Select time range">
+//               <SelectValue placeholder="Last 3 months" />
+//             </SelectTrigger>
+
+//             <SelectContent className="rounded-xl">
+//               <SelectItem value="90d" className="rounded-lg">
+//                 Last 3 months
+//               </SelectItem>
+//               <SelectItem value="30d" className="rounded-lg">
+//                 Last 30 days
+//               </SelectItem>
+//               <SelectItem value="7d" className="rounded-lg">
+//                 Last 7 days
+//               </SelectItem>
+//             </SelectContent>
+//           </Select>
+//         </div>
 //       </CardHeader>
 
-//       <CardContent className="h-[420px]">
-//         <ResponsiveContainer width="100%" height="100%">
-//           <AreaChart data={daily}>
-//             <CartesianGrid strokeDasharray="3 3" />
-//             <XAxis dataKey="day" tickMargin={8} />
-//             <YAxis tickMargin={8} />
-//             <Tooltip />
-//             <Legend />
-//             <Area type="monotone" dataKey="income" name="Income" strokeWidth={2} fillOpacity={0.18} />
-//             <Area type="monotone" dataKey="outcome" name="Outcome" strokeWidth={2} fillOpacity={0.18} />
-//             <Area type="monotone" dataKey="profit" name="Profit" strokeWidth={2} fillOpacity={0.08} />
-//           </AreaChart>
-//         </ResponsiveContainer>
+//       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
+//         <ChartContainer config={chartConfig} className="aspect-auto h-[320px] w-full">
+//           <ResponsiveContainer width="100%" height="100%">
+//             <AreaChart data={filtered}>
+//               <defs>
+//                 <linearGradient id="fillIncome" x1="0" y1="0" x2="0" y2="1">
+//                   <stop offset="5%" stopColor="var(--color-income)" stopOpacity={0.9} />
+//                   <stop offset="95%" stopColor="var(--color-income)" stopOpacity={0.1} />
+//                 </linearGradient>
+//                 <linearGradient id="fillOutcome" x1="0" y1="0" x2="0" y2="1">
+//                   <stop offset="5%" stopColor="var(--color-outcome)" stopOpacity={0.8} />
+//                   <stop offset="95%" stopColor="var(--color-outcome)" stopOpacity={0.1} />
+//                 </linearGradient>
+//                 <linearGradient id="fillProfit" x1="0" y1="0" x2="0" y2="1">
+//                   <stop offset="5%" stopColor="var(--color-profit)" stopOpacity={0.55} />
+//                   <stop offset="95%" stopColor="var(--color-profit)" stopOpacity={0.08} />
+//                 </linearGradient>
+//               </defs>
+
+//               <CartesianGrid vertical={false} />
+//               <XAxis
+//                 dataKey="day"
+//                 tickLine={false}
+//                 axisLine={false}
+//                 tickMargin={8}
+//                 minTickGap={28}
+//                 tickFormatter={(value) => {
+//                   const date = new Date(value);
+//                   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+//                 }}
+//               />
+
+//               <YAxis tickLine={false} axisLine={false} tickMargin={8} />
+
+//               <ChartTooltip
+//                 cursor={false}
+//                 content={
+//                   <ChartTooltipContent
+//                     indicator="dot"
+//                     labelFormatter={(value) =>
+//                       new Date(value as string).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+//                     }
+//                   />
+//                 }
+//               />
+
+//               <Area
+//                 dataKey="income"
+//                 type="natural"
+//                 stroke="var(--color-income)"
+//                 fill="url(#fillIncome)"
+//                 strokeWidth={2}
+//               />
+//               <Area
+//                 dataKey="outcome"
+//                 type="natural"
+//                 stroke="var(--color-outcome)"
+//                 fill="url(#fillOutcome)"
+//                 strokeWidth={2}
+//               />
+//               <Area
+//                 dataKey="profit"
+//                 type="natural"
+//                 stroke="var(--color-profit)"
+//                 fill="url(#fillProfit)"
+//                 strokeWidth={2}
+//               />
+//             </AreaChart>
+//           </ResponsiveContainer>
+//         </ChartContainer>
 //       </CardContent>
 //     </Card>
 //   );
 // }
-
-
-
 
 
 
@@ -133,17 +263,21 @@ import {
 } from "recharts";
 import { RefreshCcw } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-// ✅ shadcn chart components (dashboard template style)
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-// ✅ shadcn select
 import {
   Select,
   SelectTrigger,
@@ -151,9 +285,8 @@ import {
   SelectItem,
   SelectValue,
 } from "@/components/ui/select";
+
 import { DailyPoint, MoneyRow } from "../charts/types";
-
-
 
 function toDayKey(row: MoneyRow) {
   const raw = row.date ?? row.createdAt;
@@ -207,11 +340,17 @@ function filterByRange(data: DailyPoint[], range: "90d" | "30d" | "7d") {
   return data.filter((d) => new Date(d.day) >= start);
 }
 
-// ✅ ChartContainer config (CSS variables: --color-income etc.)
+/**
+ * ✅ IMPORTANT
+ * Your globals.css has:
+ *   --chart-1: oklch(...);
+ * so you MUST NOT wrap it as hsl(var(--chart-1)).
+ * Use var(--chart-1) directly.
+ */
 const chartConfig = {
-  income: { label: "Income", color: "hsl(var(--chart-1))" },
-  outcome: { label: "Outcome", color: "hsl(var(--chart-2))" },
-  profit: { label: "Profit", color: "hsl(var(--chart-3))" },
+  income: { label: "Income", color: "var(--chart-1)" },
+  outcome: { label: "Outcome", color: "var(--chart-2)" },
+  profit: { label: "Profit", color: "var(--chart-3)" },
 } as const;
 
 export default function BigChartBox() {
@@ -242,11 +381,18 @@ export default function BigChartBox() {
   }, []);
 
   const daily = useMemo(() => sumByDay(incomes, outcomes), [incomes, outcomes]);
-  const filtered = useMemo(() => filterByRange(daily, timeRange), [daily, timeRange]);
+  const filtered = useMemo(
+    () => filterByRange(daily, timeRange),
+    [daily, timeRange]
+  );
 
   const titleText = "Income / Outcome / Profit";
   const descText =
-    timeRange === "90d" ? "Total for the last 3 months" : timeRange === "30d" ? "Last 30 days" : "Last 7 days";
+    timeRange === "90d"
+      ? "Total for the last 3 months"
+      : timeRange === "30d"
+      ? "Last 30 days"
+      : "Last 7 days";
 
   return (
     <Card className="@container/card">
@@ -268,13 +414,23 @@ export default function BigChartBox() {
         <CardDescription>
           <span className="@[540px]/card:block hidden">{descText}</span>
           <span className="@[540px]/card:hidden">
-            {timeRange === "90d" ? "Last 3 months" : timeRange === "30d" ? "Last 30 days" : "Last 7 days"}
+            {timeRange === "90d"
+              ? "Last 3 months"
+              : timeRange === "30d"
+              ? "Last 30 days"
+              : "Last 7 days"}
           </span>
         </CardDescription>
 
         <div className="absolute right-4 top-4">
-          <Select value={timeRange} onValueChange={(v) => setTimeRange(v as any)}>
-            <SelectTrigger className="@[767px]/card:hidden flex w-40" aria-label="Select time range">
+          <Select
+            value={timeRange}
+            onValueChange={(v) => setTimeRange(v as any)}
+          >
+            <SelectTrigger
+              className="@[767px]/card:hidden flex w-40"
+              aria-label="Select time range"
+            >
               <SelectValue placeholder="Last 3 months" />
             </SelectTrigger>
 
@@ -294,21 +450,50 @@ export default function BigChartBox() {
       </CardHeader>
 
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[320px] w-full">
+        <ChartContainer
+          config={chartConfig}
+          className="aspect-auto h-[320px] w-full"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={filtered}>
               <defs>
                 <linearGradient id="fillIncome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-income)" stopOpacity={0.9} />
-                  <stop offset="95%" stopColor="var(--color-income)" stopOpacity={0.1} />
+                  <stop
+                    offset="5%"
+                    stopColor="var(--color-income)"
+                    stopOpacity={0.9}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--color-income)"
+                    stopOpacity={0.1}
+                  />
                 </linearGradient>
+
                 <linearGradient id="fillOutcome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-outcome)" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="var(--color-outcome)" stopOpacity={0.1} />
+                  <stop
+                    offset="5%"
+                    stopColor="var(--color-outcome)"
+                    stopOpacity={0.8}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--color-outcome)"
+                    stopOpacity={0.1}
+                  />
                 </linearGradient>
+
                 <linearGradient id="fillProfit" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-profit)" stopOpacity={0.55} />
-                  <stop offset="95%" stopColor="var(--color-profit)" stopOpacity={0.08} />
+                  <stop
+                    offset="5%"
+                    stopColor="var(--color-profit)"
+                    stopOpacity={0.55}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--color-profit)"
+                    stopOpacity={0.08}
+                  />
                 </linearGradient>
               </defs>
 
@@ -321,7 +506,10 @@ export default function BigChartBox() {
                 minTickGap={28}
                 tickFormatter={(value) => {
                   const date = new Date(value);
-                  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+                  return date.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  });
                 }}
               />
 
@@ -333,7 +521,10 @@ export default function BigChartBox() {
                   <ChartTooltipContent
                     indicator="dot"
                     labelFormatter={(value) =>
-                      new Date(value as string).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                      new Date(value as string).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })
                     }
                   />
                 }

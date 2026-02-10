@@ -1,37 +1,3 @@
-// // "use client";
-
-// // import React from "react";
-// // import { Area, AreaChart, CartesianGrid } from "recharts";
-// // import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// // import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip } from "recharts";
-// // import { ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-
-// // export default function BarBox({
-// //   title,
-// //   data,
-// //   dataKey,
-// // }: {
-// //   title: string;
-// //   data: any[];
-// //   dataKey: string;
-// // }) {
-// //   return (
-// //     <Card className="h-full">
-// //       <CardHeader className="pb-2">
-// //         <CardTitle className="text-sm font-medium">{title}</CardTitle>
-// //       </CardHeader>
-// //       <CardContent className="h-44">
-// //         <ResponsiveContainer width="90%" height="70%">
-// //           <BarChart data={data}>
-// //             <Tooltip />
-// //             <XAxis dataKey="name" hide />
-// //             <Bar dataKey={dataKey} />
-// //           </BarChart>
-// //         </ResponsiveContainer>
-// //       </CardContent>
-// //     </Card>
-// //   );
-// // }
 
 
 
@@ -45,19 +11,13 @@
 //   XAxis,
 //   YAxis,
 //   CartesianGrid,
+//   Tooltip,
 //   Cell,
 // } from "recharts";
 // import { TrendingUp, TrendingDown } from "lucide-react";
 
 // import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // import { Badge } from "@/components/ui/badge";
-
-// // ✅ IMPORTANT: ChartContainer ထည့်မယ်
-// import {
-//   ChartContainer,
-//   ChartTooltip,
-//   ChartTooltipContent,
-// } from "@/components/ui/chart";
 
 // import {
 //   Dialog,
@@ -71,11 +31,11 @@
 //   title: string;
 //   data: any[];
 //   dataKey: string;
-//   nameKey?: string;
-//   valuePrefix?: string;
-//   valueSuffix?: string;
-//   trend?: number;
+//   nameKey?: string;     // default "name"
 //   subtitle?: string;
+//   trend?: number;       // +12, -4
+//   valuePrefix?: string; // "¥ "
+//   valueSuffix?: string; // ""
 // };
 
 // type ColorPreset = {
@@ -87,16 +47,16 @@
 //   const k = dataKey.toLowerCase();
 
 //   if (k.includes("sale") || k.includes("order") || k.includes("visit")) {
-//     return { stroke: "hsl(142.1 76.2% 36.3%)", glow: "hsl(142.1 76.2% 36.3%)" };
+//     return { stroke: "hsl(142.1 76.2% 36.3%)", glow: "hsl(142.1 76.2% 36.3%)" }; // emerald
 //   }
 //   if (k.includes("revenue") || k.includes("income") || k.includes("total")) {
-//     return { stroke: "hsl(262.1 83.3% 57.8%)", glow: "hsl(262.1 83.3% 57.8%)" };
+//     return { stroke: "hsl(262.1 83.3% 57.8%)", glow: "hsl(262.1 83.3% 57.8%)" }; // violet
 //   }
 //   if (k.includes("profit")) {
-//     return { stroke: "hsl(48 96% 53%)", glow: "hsl(48 96% 53%)" };
+//     return { stroke: "hsl(48 96% 53%)", glow: "hsl(48 96% 53%)" }; // amber
 //   }
 //   if (k.includes("outcome") || k.includes("expense") || k.includes("cost")) {
-//     return { stroke: "hsl(0 84.2% 60.2%)", glow: "hsl(0 84.2% 60.2%)" };
+//     return { stroke: "hsl(0 84.2% 60.2%)", glow: "hsl(0 84.2% 60.2%)" }; // red
 //   }
 //   return { stroke: "hsl(var(--primary))", glow: "hsl(var(--primary))" };
 // }
@@ -106,25 +66,43 @@
 //   return Number.isFinite(n) ? n : 0;
 // }
 
+// // ✅ dark/light friendly tooltip (pure recharts)
+// function CustomBarTooltip({
+//   active,
+//   payload,
+//   label,
+//   valuePrefix,
+//   valueSuffix,
+// }: any) {
+//   if (!active || !payload?.length) return null;
+
+//   const p = payload[0];
+//   const name = p?.payload?.name ?? label ?? "";
+//   const value = Number(p?.value ?? 0);
+
+//   return (
+//     <div className="rounded-xl border bg-background/95 px-3 py-2 shadow-lg backdrop-blur">
+//       <div className="text-xs text-muted-foreground">Label</div>
+//       <div className="text-sm font-semibold">{String(name)}</div>
+//       <div className="mt-1 text-xs text-muted-foreground">Value</div>
+//       <div className="text-sm font-semibold">
+//         {(valuePrefix ?? "") + value.toLocaleString() + (valueSuffix ?? "")}
+//       </div>
+//     </div>
+//   );
+// }
+
 // export default function BarBox({
 //   title,
 //   subtitle,
 //   data,
 //   dataKey,
 //   nameKey = "name",
+//   trend,
 //   valuePrefix,
 //   valueSuffix,
-//   trend,
 // }: Props) {
 //   const preset = useMemo(() => pickPreset(dataKey), [dataKey]);
-
-//   // ✅ ChartContainer config (key name must match your dataKey)
-//   const chartConfig = useMemo(
-//     () => ({
-//       [dataKey]: { label: title, color: preset.stroke },
-//     }),
-//     [dataKey, title, preset.stroke]
-//   );
 
 //   const gid = useMemo(
 //     () => `barGrad-${dataKey}-${Math.random().toString(16).slice(2)}`,
@@ -144,16 +122,12 @@
 //     return (data ?? []).reduce((s, d) => s + toNumber(d?.[dataKey]), 0);
 //   }, [data, dataKey]);
 
-//   const onPick = (row: any) => {
-//     setSelected(row);
-//     setOpen(true);
-//   };
-
 //   const trendPositive = (trend ?? 0) >= 0;
 
 //   return (
 //     <>
 //       <Card className="h-full overflow-hidden relative border-border/60 bg-gradient-to-b from-background to-muted/20 shadow-sm transition hover:shadow-md hover:border-border">
+//         {/* glow blobs */}
 //         <div
 //           className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full blur-3xl opacity-40"
 //           style={{ background: preset.glow }}
@@ -166,7 +140,9 @@
 //         <CardHeader className="pb-2">
 //           <div className="flex items-start justify-between gap-3">
 //             <div className="min-w-0">
-//               <CardTitle className="text-sm font-semibold tracking-wide">{title}</CardTitle>
+//               <CardTitle className="text-sm font-semibold tracking-wide">
+//                 {title}
+//               </CardTitle>
 //               <p className="mt-1 text-xs text-muted-foreground">
 //                 {subtitle ?? "Tap a bar to see details"}
 //               </p>
@@ -202,74 +178,69 @@
 //         </CardHeader>
 
 //         <CardContent className="h-52 pt-2">
-//           {/* ✅ IMPORTANT: ChartContainer wrap မလုပ်ရင် useChart error တက်မယ် */}
-//           <ChartContainer config={chartConfig} className="h-full w-full">
-//             <ResponsiveContainer width="100%" height="100%">
-//               <BarChart data={data} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
-//                 <defs>
-//                   <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-//                     <stop offset="0%" stopColor={preset.stroke} stopOpacity={0.95} />
-//                     <stop offset="100%" stopColor={preset.stroke} stopOpacity={0.18} />
-//                   </linearGradient>
-//                 </defs>
+//           <ResponsiveContainer width="90%" height="50%">
+//             <BarChart data={data} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
+//               <defs>
+//                 <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+//                   <stop offset="0%" stopColor={preset.stroke} stopOpacity={0.95} />
+//                   <stop offset="100%" stopColor={preset.stroke} stopOpacity={0.18} />
+//                 </linearGradient>
+//               </defs>
 
-//                 <CartesianGrid
-//                   vertical={false}
-//                   stroke="hsl(var(--muted-foreground) / 0.18)"
-//                   strokeDasharray="3 3"
-//                 />
+//               <CartesianGrid
+//                 vertical={false}
+//                 stroke="hsl(var(--muted-foreground) / 0.18)"
+//                 strokeDasharray="3 3"
+//               />
 
-//                 <XAxis dataKey={nameKey} hide tickLine={false} axisLine={false} />
-//                 <YAxis
-//                   width={34}
-//                   tickLine={false}
-//                   axisLine={false}
-//                   tickMargin={8}
-//                   tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
-//                   domain={[0, Math.ceil(max * 1.1)]}
-//                 />
+//               <XAxis dataKey={nameKey} hide tickLine={false} axisLine={false} />
+//               <YAxis
+//                 width={34}
+//                 tickLine={false}
+//                 axisLine={false}
+//                 tickMargin={8}
+//                 tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+//                 domain={[0, Math.ceil(max * 1.1)]}
+//               />
 
-//                 <ChartTooltip
-//                   cursor={{ fill: "hsl(var(--muted) / 0.35)" }}
-//                   content={
-//                     <ChartTooltipContent
-//                       indicator="dot"
-//                       labelKey={nameKey}
-//                       formatter={(value) => {
-//                         const v = toNumber(value);
-//                         return [
-//                           `${valuePrefix ?? ""}${v.toLocaleString()}${valueSuffix ?? ""}`,
-//                           title,
-//                         ];
-//                       }}
-//                     />
+//               {/* ✅ recharts tooltip (no ChartContainer needed) */}
+//               <Tooltip
+//                 cursor={{ fill: "hsl(var(--muted) / 0.35)" }}
+//                 content={
+//                   <CustomBarTooltip
+//                     valuePrefix={valuePrefix}
+//                     valueSuffix={valueSuffix}
+//                   />
+//                 }
+//               />
+
+//               <Bar
+//                 dataKey={dataKey}
+//                 fill={`url(#${gid})`}
+//                 radius={[10, 10, 10, 10]}
+//                 stroke={preset.stroke}
+//                 strokeWidth={1}
+//                 onClick={(payload: any) => {
+//                   const row = payload?.payload ?? null;
+//                   if (row) {
+//                     setSelected(row);
+//                     setOpen(true);
 //                   }
-//                 />
-
-//                 <Bar
-//                   dataKey={dataKey}
-//                   fill={`url(#${gid})`}
-//                   radius={[10, 10, 10, 10]}
-//                   stroke={preset.stroke}
-//                   strokeWidth={1}
-//                   onClick={(payload) => {
-//                     const row = (payload as any)?.payload ?? null;
-//                     if (row) onPick(row);
-//                   }}
-//                   className="cursor-pointer"
-//                 >
-//                   {(data ?? []).map((row, i) => {
-//                     const v = toNumber(row?.[dataKey]);
-//                     const isPeak = v === max;
-//                     return <Cell key={`cell-${i}`} opacity={isPeak ? 1 : 0.9} />;
-//                   })}
-//                 </Bar>
-//               </BarChart>
-//             </ResponsiveContainer>
-//           </ChartContainer>
+//                 }}
+//                 className="cursor-pointer"
+//               >
+//                 {(data ?? []).map((row, i) => {
+//                   const v = toNumber(row?.[dataKey]);
+//                   const isPeak = v === max;
+//                   return <Cell key={`cell-${i}`} opacity={isPeak ? 1 : 0.9} />;
+//                 })}
+//               </Bar>
+//             </BarChart>
+//           </ResponsiveContainer>
 //         </CardContent>
 //       </Card>
 
+//       {/* detail modal */}
 //       <Dialog open={open} onOpenChange={setOpen}>
 //         <DialogContent className="sm:max-w-lg">
 //           <DialogHeader>
@@ -301,6 +272,8 @@
 //     </>
 //   );
 // }
+
+
 
 
 
@@ -362,7 +335,9 @@ function pickPreset(dataKey: string): ColorPreset {
   if (k.includes("outcome") || k.includes("expense") || k.includes("cost")) {
     return { stroke: "hsl(0 84.2% 60.2%)", glow: "hsl(0 84.2% 60.2%)" }; // red
   }
-  return { stroke: "hsl(var(--primary))", glow: "hsl(var(--primary))" };
+
+  // ✅ FIX: your CSS var already contains oklch(...), don't wrap with hsl()
+  return { stroke: "var(--primary)", glow: "var(--primary)" };
 }
 
 function toNumber(v: any) {
@@ -491,9 +466,11 @@ export default function BarBox({
                 </linearGradient>
               </defs>
 
+              {/* ✅ FIX: don't wrap oklch vars with hsl() */}
               <CartesianGrid
                 vertical={false}
-                stroke="hsl(var(--muted-foreground) / 0.18)"
+                stroke="var(--muted-foreground)"
+                opacity={0.18}
                 strokeDasharray="3 3"
               />
 
@@ -503,13 +480,12 @@ export default function BarBox({
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                 domain={[0, Math.ceil(max * 1.1)]}
               />
 
-              {/* ✅ recharts tooltip (no ChartContainer needed) */}
               <Tooltip
-                cursor={{ fill: "hsl(var(--muted) / 0.35)" }}
+                cursor={{ fill: "var(--muted)", opacity: 0.35 }}
                 content={
                   <CustomBarTooltip
                     valuePrefix={valuePrefix}
@@ -544,7 +520,6 @@ export default function BarBox({
         </CardContent>
       </Card>
 
-      {/* detail modal */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -576,3 +551,6 @@ export default function BarBox({
     </>
   );
 }
+
+
+
